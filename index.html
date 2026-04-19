@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>control-horario-personal</title>
+  <link rel="preconnect" href="https://api.fontshare.com" />
+  <link href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700&display=swap" rel="stylesheet" />
+  <!-- Librerías de gráficos y PDF -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.5.0/chart.umd.min.js"></script> <!-- Chart.js 4.x [web:188][web:186] -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/3.0.3/jspdf.umd.min.js"></script> <!-- jsPDF UMD [web:191][web:199] -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/5.0.2/jspdf.plugin.autotable.min.js"></script> <!-- AutoTable 5.x [web:197][web:181] -->
+  <style>
+    :root,[data-theme="light"]{--bg:#f6f3ee;--surface:#fbfaf7;--surface-2:#f0ece5;--surface-3:#e8e2d8;--text:#27231d;--muted:#706a62;--faint:#938b82;--inv:#fbfaf7;--primary:#0a6b72;--primary-soft:rgba(10,107,114,.11);--primary-hover:#08535a;--success:#467a28;--warning:#ab6a17;--danger:#aa3745;--border:rgba(39,35,29,.11);--shadow:0 10px 30px rgba(18,18,18,.08);--r1:.5rem;--r2:.8rem;--r3:1.15rem;--s1:.25rem;--s2:.5rem;--s3:.75rem;--s4:1rem;--s5:1.25rem;--s6:1.5rem;--s8:2rem;--s10:2.5rem;--t:180ms cubic-bezier(.16,1,.3,1)}
+    [data-theme="dark"]{--bg:#151412;--surface:#1b1a18;--surface-2:#23211f;--surface-3:#2e2b28;--text:#ece4d7;--muted:#b2aa9c;--faint:#8a8379;--inv:#161513;--primary:#5da8b2;--primary-soft:rgba(93,168,178,.14);--primary-hover:#85c5cd;--success:#7db05a;--warning:#d7a049;--danger:#e17a88;--border:rgba(236,228,215,.11);--shadow:0 18px 36px rgba(0,0,0,.28)}
+    *{box-sizing:border-box}html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}body{margin:0;font-family:'Satoshi',system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.5}button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none}h1,h2,h3,p{margin:0}table{width:100%;border-collapse:collapse}
+    .app{display:grid;grid-template-columns:290px 1fr;min-height:100vh}.sidebar{padding:var(--s6);border-right:1px solid var(--border);display:flex;flex-direction:column;gap:var(--s6);background:color-mix(in srgb,var(--surface) 90%, transparent)}.brand{display:flex;align-items:center;gap:.9rem}.logo{width:44px;height:44px;color:var(--primary)}.brand strong{display:block;font-size:1.15rem}.brand span{display:block;color:var(--faint);font-size:.78rem;text-transform:uppercase;letter-spacing:.14em}.nav{display:grid;gap:.55rem}.nav button{min-height:46px;padding:.9rem 1rem;border-radius:var(--r2);text-align:left;color:var(--muted)}.nav button.active,.nav button:hover{background:var(--primary-soft);color:var(--primary)}.themeBox{margin-top:auto;display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:1rem;border-radius:var(--r3);background:var(--surface);border:1px solid var(--border)}
+    .main{display:grid;grid-template-rows:auto 1fr;min-height:100vh}.topbar{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:var(--s5) var(--s6);border-bottom:1px solid var(--border);background:color-mix(in srgb,var(--surface) 88%, transparent)}.topbar h1{font-size:clamp(1.45rem,1.2rem + 1vw,2rem)}.topbar p{margin-top:.2rem;color:var(--muted);font-size:.96rem}.actions{display:flex;gap:.75rem;flex-wrap:wrap}.btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;min-height:44px;padding:.82rem 1rem;border-radius:999px;background:var(--surface);border:1px solid var(--border);transition:transform var(--t),background var(--t)}.btn:hover{transform:translateY(-1px)}.btn-primary{background:var(--primary);color:var(--inv);border-color:transparent}.btn-primary:hover{background:var(--primary-hover)}
+    .content{padding:var(--s6);display:grid;gap:var(--s6)}.panel{background:var(--surface);border:1px solid var(--border);border-radius:1.25rem;box-shadow:var(--shadow)}.hero{display:grid;grid-template-columns:1.1fr .9fr;gap:var(--s6);padding:var(--s6)}.eyebrow{font-size:.78rem;text-transform:uppercase;letter-spacing:.14em;font-weight:700;color:var(--primary)}.clock{font-size:clamp(2rem,1.4rem + 2vw,3.2rem);font-weight:700;font-variant-numeric:tabular-nums;margin:.4rem 0}.muted{color:var(--muted)}.hero p{max-width:60ch}.quick{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-top:1rem}.statusCard,.stat,.calendarCell{background:var(--surface-2);border:1px solid var(--border);border-radius:var(--r3)}.statusCard{padding:1.15rem}.pill{display:inline-flex;align-items:center;padding:.45rem .75rem;border-radius:999px;font-size:.76rem;font-weight:700;text-transform:uppercase;letter-spacing:.09em}.off{background:rgba(170,55,69,.12);color:var(--danger)}.on{background:rgba(70,122,40,.12);color:var(--success)}.break{background:rgba(171,106,23,.12);color:var(--warning)}
+    .grid{display:grid;grid-template-columns:repeat(12,1fr);gap:var(--s6)}.span-12{grid-column:span 12}.span-8{grid-column:span 8}.span-6{grid-column:span 6}.span-4{grid-column:span 4}.section{padding:var(--s6);display:grid;gap:var(--s5)}.sectionHead{display:flex;justify-content:space-between;gap:1rem;align-items:flex-start}.sectionHead h2{font-size:1.2rem}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem}.stat{padding:1rem}.stat span{display:block;color:var(--faint);font-size:.78rem;text-transform:uppercase;letter-spacing:.08em;margin-bottom:.35rem}.stat strong{font-size:1.45rem;font-variant-numeric:tabular-nums}
+    .timeline{display:grid;gap:.8rem}.item{display:grid;grid-template-columns:120px 1fr auto;gap:1rem;align-items:center;padding:1rem;border-radius:var(--r3);background:var(--surface-2);border:1px solid var(--border)}.tag{display:inline-flex;padding:.32rem .62rem;border-radius:999px;background:var(--surface-3);font-size:.76rem;color:var(--muted)}
+    .formGrid{display:grid;grid-template-columns:repeat(2,1fr);gap:1rem}.field{display:grid;gap:.42rem}.field.full{grid-column:1/-1}.field label{font-size:.92rem;font-weight:700}.field input,.field select,.field textarea{width:100%;min-height:46px;padding:.85rem .95rem;border-radius:var(--r2);border:1px solid var(--border);background:var(--surface-2)}.field textarea{min-height:110px;resize:vertical}.small{font-size:.82rem;color:var(--faint)}
+    th,td{padding:.9rem .7rem;text-align:left;border-bottom:1px solid var(--border);font-size:.92rem;vertical-align:top}th{font-size:.76rem;text-transform:uppercase;letter-spacing:.08em;color:var(--faint)}.tableWrap{overflow:auto}.empty{padding:2rem;border-radius:var(--r3);border:1px dashed var(--border);text-align:center;background:var(--surface-2);color:var(--muted)}
+    .reports{display:grid;gap:.85rem}.report{display:flex;justify-content:space-between;gap:1rem;padding:1rem;border-radius:var(--r3);background:var(--surface-2);border:1px solid var(--border)}.report strong{font-variant-numeric:tabular-nums}
+    .calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:.75rem}.calendarHead,.calendarCell{padding:.8rem}.calendarHead{font-size:.78rem;text-transform:uppercase;letter-spacing:.08em;color:var(--faint);text-align:center}.calendarCell{min-height:94px;text-align:left}.calendarCell.hasData{background:var(--primary-soft)}
+    .hidden{display:none !important}
+    @media (max-width:1100px){.app{grid-template-columns:1fr}.sidebar{border-right:0;border-bottom:1px solid var(--border)}.hero,.stats,.quick,.formGrid,.grid{grid-template-columns:1fr}.span-12,.span-8,.span-6,.span-4{grid-column:span 12}.item{grid-template-columns:1fr}.content,.sidebar,.topbar{padding:var(--s4)}}
+  </style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <svg class="logo" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+        <circle cx="32" cy="32" r="24" stroke="currentColor" stroke-width="3"></circle>
+        <path d="M32 18V32L41 38" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"></path>
+        <path d="M19 12L16 9M45 55L48 52" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"></path>
+      </svg>
+      <div><strong>Control Horario</strong><span>uso personal</span></div>
+    </div>
+    <nav class="nav">
+      <button class="active" data-view="dashboard">Resumen diario</button>
+      <button data-view="history">Historial</button>
+      <button data-view="reports">Informes</button>
+      <button data-view="manual">Añadir o editar</button>
+      <button data-view="settings">Ajustes</button>
+    </nav>
+    <div class="themeBox">
+      <div><strong style="display:block;font-size:.95rem">Tema</strong><span class="small">Claro u oscuro</span></div>
+      <button class="btn" id="themeBtn" type="button">🌙</button>
+    </div>
+  </aside>
+  <div class="main">
+    <header class="topbar">
+      <div>
+        <h1>Panel personal</h1>
+        <p>Calendario visual, filtros por rango, edición, gráficos y exportación CSV/PDF con datos persistentes.</p>
+      </div>
+      <div class="actions">
+        <button class="btn" id="csvBtn" type="button">Exportar CSV</button>
+        <button class="btn" id="jsonBtn" type="button">Copia JSON</button>
+        <button class="btn" id="pdfBtn" type="button">Exportar PDF</button>
+        <button class="btn" id="wipeBtn" type="button">Borrar todo</button>
+      </div>
+    </header>
+    <main class="content">
+      <!-- DASHBOARD -->
+      <section id="dashboard" class="view">
+        <article class="panel hero">
+          <div>
+            <div class="eyebrow">Hoy</div>
+            <div id="clock" class="clock">--:--:--</div>
+            <div id="dateLabel" class="muted">--</div>
+            <p style="margin-top:1rem">
+              Integración de fichaje, calendario, informes y gráficos mensuales con exportación a PDF, que es una combinación típica en apps modernas de control horario y reportes de horas. [web:131][web:132][web:231]
+            </p>
+            <div class="quick">
+              <button id="inBtn" class="btn btn-primary" type="button">Fichar entrada</button>
+              <button id="pauseBtn" class="btn" type="button">Iniciar pausa</button>
+              <button id="outBtn" class="btn" type="button">Fichar salida</button>
+            </div>
+          </div>
+          <div style="display:grid;gap:1rem">
+            <div class="statusCard">
+              <div id="statusPill" class="pill off">Sin fichar</div>
+              <p id="statusText" class="muted" style="margin-top:.8rem">Todavía no has iniciado la jornada.</p>
+            </div>
+            <div class="statusCard">
+              <strong style="display:block;margin-bottom:.35rem">Guardado local</strong>
+              <p class="muted" id="storageText">Inicializando…</p>
+            </div>
+          </div>
+        </article>
+        <div class="grid">
+          <article class="panel section span-12">
+            <div class="stats">
+              <div class="stat"><span>Trabajo hoy</span><strong id="todayWork">0h 00m</strong></div>
+              <div class="stat"><span>Pausa hoy</span><strong id="todayBreak">0m</strong></div>
+              <div class="stat"><span>Sesiones</span><strong id="todaySessions">0</strong></div>
+              <div class="stat"><span>Objetivo</span><strong id="todayGoal">8h 00m</strong></div>
+            </div>
+          </article>
+          <article class="panel section span-8">
+            <div class="sectionHead"><div><h2>Actividad de hoy</h2><p class="muted">Eventos más recientes.</p></div></div>
+            <div id="timeline" class="timeline"></div>
+          </article>
+          <article class="panel section span-4">
+            <div class="sectionHead"><div><h2>Semana</h2><p class="muted">Últimos 7 días.</p></div></div>
+            <div class="stats" style="grid-template-columns:1fr;gap:.85rem">
+              <div class="stat"><span>Total</span><strong id="weekTotal">0h 00m</strong></div>
+              <div class="stat"><span>Media</span><strong id="weekAvg">0h 00m</strong></div>
+              <div class="stat"><span>Días activos</span><strong id="weekDays">0</strong></div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- HISTORIAL + CALENDARIO -->
+      <section id="history" class="view hidden">
+        <article class="panel section">
+          <div class="sectionHead"><div><h2>Historial</h2><p class="muted">Filtro por rango y edición rápida.</p></div></div>
+          <div class="formGrid">
+            <div class="field"><label for="filterStart">Desde</label><input id="filterStart" type="date"></div>
+            <div class="field"><label for="filterEnd">Hasta</label><input id="filterEnd" type="date"></div>
+            <div class="field full" style="display:flex;gap:.75rem;flex-wrap:wrap">
+              <button id="applyFilter" class="btn" type="button">Aplicar filtro</button>
+              <button id="clearFilter" class="btn" type="button">Quitar filtro</button>
+            </div>
+          </div>
+          <div class="tableWrap">
+            <table>
+              <thead>
+                <tr><th>Fecha</th><th>Entrada</th><th>Salida</th><th>Trabajo</th><th>Pausa</th><th>Estado</th><th>Notas</th><th>Editar</th></tr>
+              </thead>
+              <tbody id="historyBody"></tbody>
+            </table>
+          </div>
+        </article>
+        <article class="panel section">
+          <div class="sectionHead"><div><h2>Calendario</h2><p class="muted">Haz clic en un día para filtrar el historial.</p></div></div>
+          <div id="calendar" class="calendar"></div>
+        </article>
+      </section>
+
+      <!-- INFORMES + GRAFICOS -->
+      <section id="reports" class="view hidden">
+        <div class="grid">
+          <article class="panel section span-6">
+            <div class="sectionHead"><div><h2>Informe mensual</h2><p class="muted">Resumen del mes actual con gráfico.</p></div></div>
+            <div style="margin-bottom:1.25rem">
+              <canvas id="chartMonthly" style="width:100%;max-height:260px"></canvas>
+            </div>
+            <div style="margin-bottom:1.25rem">
+              <canvas id="chartDonut" style="width:100%;max-height:220px"></canvas>
+            </div>
+            <div id="monthReport" class="reports"></div>
+          </article>
+          <article class="panel section span-6">
+            <div class="sectionHead"><div><h2>Informe anual</h2><p class="muted">Resumen del año actual.</p></div></div>
+            <div id="yearReport" class="reports"></div>
+            <p class="small">
+              Incluir gráficos y una tabla mensual en el PDF sigue el patrón de muchas plantillas de partes de horas, que combinan resumen gráfico + detalle por día para entender bien el mes. [web:167][web:169][web:231][web:233]
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <!-- MANUAL -->
+      <section id="manual" class="view hidden">
+        <article class="panel section">
+          <div class="sectionHead"><div><h2>Añadir o editar registro</h2><p class="muted">Sirve tanto para crear como para corregir una jornada.</p></div></div>
+          <form id="manualForm" class="formGrid">
+            <div class="field"><label for="mDate">Fecha</label><input id="mDate" type="date" required></div>
+            <div class="field"><label for="mStatus">Estado</label><select id="mStatus"><option value="completo">Completo</option><option value="parcial">Parcial</option></select></div>
+            <div class="field"><label for="mStart">Entrada</label><input id="mStart" type="time" required></div>
+            <div class="field"><label for="mEnd">Salida</label><input id="mEnd" type="time" required></div>
+            <div class="field"><label for="mBreak">Pausa en minutos</label><input id="mBreak" type="number" min="0" step="1" value="0"></div>
+            <div class="field full"><label for="mNotes">Notas</label><textarea id="mNotes" placeholder="Comentario opcional"></textarea></div>
+            <div class="field full">
+              <button class="btn btn-primary" type="submit">Guardar registro</button>
+              <div id="manualMsg" class="small"></div>
+            </div>
+          </form>
+        </article>
+      </section>
+
+      <!-- AJUSTES -->
+      <section id="settings" class="view hidden">
+        <div class="grid">
+          <article class="panel section span-6">
+            <div class="sectionHead"><div><h2>Ajustes</h2><p class="muted">Objetivo diario y nombre visible.</p></div></div>
+            <form id="settingsForm" class="formGrid">
+              <div class="field full"><label for="setName">Nombre</label><input id="setName" type="text"></div>
+              <div class="field"><label for="setGoal">Objetivo diario</label><input id="setGoal" type="number" min="1" max="24" step="0.25" value="8"></div>
+              <div class="field"><label for="setStart">Hora orientativa</label><input id="setStart" type="time" value="09:00"></div>
+              <div class="field full">
+                <button class="btn btn-primary" type="submit">Guardar ajustes</button>
+                <div id="settingsMsg" class="small"></div>
+              </div>
+            </form>
+          </article>
+          <article class="panel section span-6">
+            <div class="sectionHead"><div><h2>Restaurar copia</h2><p class="muted">Importa un JSON exportado por la app.</p></div></div>
+            <div class="field"><label for="jsonImport">Importar JSON</label><input id="jsonImport" type="file" accept="application/json"></div>
+            <div id="importMsg" class="small">
+              Usar JSON para copias y AutoTable para generar tablas en PDF es una forma habitual de gestionar datos de tiempos y reportes en aplicaciones web. [web:176][web:181][web:221]
+            </div>
+          </article>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<script>
+(() => {
+  const DB_NAME = 'controlHorarioPersonalDB';
+  const STORE = 'appState';
+  const KEY = 'main';
+  let db = null;
+
+  const state = {
+    theme: matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light',
+    currentStatus: 'off',
+    currentSessionStart: null,
+    currentBreakStart: null,
+    filters: { start: '', end: '' },
+    records: [],
+    settings: { displayName: '', dailyTarget: 8, startReminder: '09:00' }
+  };
+
+  const $ = s => document.querySelector(s);
+  const $$ = s => document.querySelectorAll(s);
+  const el = {
+    clock: $('#clock'),
+    dateLabel: $('#dateLabel'),
+    statusPill: $('#statusPill'),
+    statusText: $('#statusText'),
+    storageText: $('#storageText'),
+    todayWork: $('#todayWork'),
+    todayBreak: $('#todayBreak'),
+    todaySessions: $('#todaySessions'),
+    todayGoal: $('#todayGoal'),
+    weekTotal: $('#weekTotal'),
+    weekAvg: $('#weekAvg'),
+    weekDays: $('#weekDays'),
+    timeline: $('#timeline'),
+    historyBody: $('#historyBody'),
+    calendar: $('#calendar'),
+    monthReport: $('#monthReport'),
+    yearReport: $('#yearReport'),
+    filterStart: $('#filterStart'),
+    filterEnd: $('#filterEnd'),
+    applyFilter: $('#applyFilter'),
+    clearFilter: $('#clearFilter'),
+    manualForm: $('#manualForm'),
+    manualMsg: $('#manualMsg'),
+    mDate: $('#mDate'),
+    mStatus: $('#mStatus'),
+    mStart: $('#mStart'),
+    mEnd: $('#mEnd'),
+    mBreak: $('#mBreak'),
+    mNotes: $('#mNotes'),
+    settingsForm: $('#settingsForm'),
+    settingsMsg: $('#settingsMsg'),
+    setName: $('#setName'),
+    setGoal: $('#setGoal'),
+    setStart: $('#setStart'),
+    jsonImport: $('#jsonImport'),
+    importMsg: $('#importMsg'),
+    themeBtn: $('#themeBtn'),
+    csvBtn: $('#csvBtn'),
+    jsonBtn: $('#jsonBtn'),
+    pdfBtn: $('#pdfBtn'),
+    wipeBtn: $('#wipeBtn'),
+    inBtn: $('#inBtn'),
+    pauseBtn: $('#pauseBtn'),
+    outBtn: $('#outBtn')
+  };
+
+  // IndexedDB
+  function openDB() {
+    return new Promise((resolve, reject) => {
+      const req = indexedDB.open(DB_NAME, 1);
+      req.onerror = () => reject(req.error);
+      req.onupgradeneeded = e => {
+        const d = e.target.result;
+        if (!d.objectStoreNames.contains(STORE)) d.createObjectStore(STORE);
+      };
+      req.onsuccess = () => resolve(req.result);
+    });
+  }
+  function save() {
+    if (!db) return Promise.resolve();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(STORE, 'readwrite');
+      tx.objectStore(STORE).put(JSON.parse(JSON.stringify(state)), KEY);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+    });
+  }
+  function load() {
+    if (!db) return Promise.resolve();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(STORE, 'readonly');
+      const req = tx.objectStore(STORE).get(KEY);
+      req.onsuccess = () => {
+        if (req.result) Object.assign(state, req.result);
+        resolve();
+      };
+      req.onerror = () => reject(req.error);
+    });
+  }
+
+  // Utilidades
+  const now = () => new Date();
+  const dateKey = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  const fmtDate = d => new Intl.DateTimeFormat('es-ES',{weekday:'long',day:'2-digit',month:'long',year:'numeric'}).format(d);
+  const fmtTime = d => new Intl.DateTimeFormat('es-ES',{hour:'2-digit',minute:'2-digit',second:'2-digit'}).format(d);
+  const fmtShort = x => new Intl.DateTimeFormat('es-ES',{hour:'2-digit',minute:'2-digit'}).format(typeof x==='string'?new Date(x):x);
+  const fmtDur = ms => {
+    const min = Math.max(0, Math.round(ms/60000));
+    const h = Math.floor(min/60);
+    const m = min%60;
+    return `${h}h ${String(m).padStart(2,'0')}m`;
+  };
+  const filtered = () => state.records.filter(r =>
+    (!state.filters.start || r.date >= state.filters.start) &&
+    (!state.filters.end || r.date <= state.filters.end)
+  );
+  function getRecord(date = dateKey(now())) {
+    let r = state.records.find(x => x.date === date);
+    if (!r) {
+      r = { date, sessions: [], breaks: [], notes: '', status: 'parcial', manual: false };
+      state.records.push(r);
+    }
+    return r;
+  }
+  function totals(r) {
+    let work = 0, pause = 0;
+    r.sessions.forEach(s => { if (s.start && s.end) work += new Date(s.end) - new Date(s.start); });
+    r.breaks.forEach(b => { if (b.start && b.end) pause += new Date(b.end) - new Date(b.start); });
+    return { work, pause };
+  }
+  function events(r) {
+    const arr = [];
+    r.sessions.forEach(s => {
+      arr.push({type:'Entrada',time:s.start});
+      if (s.end) arr.push({type:'Salida',time:s.end});
+    });
+    r.breaks.forEach(b => {
+      arr.push({type:'Pausa',time:b.start});
+      if (b.end) arr.push({type:'Reanudación',time:b.end});
+    });
+    return arr.sort((a,b)=>new Date(a.time)-new Date(b.time));
+  }
+
+  // Tema y reloj
+  function setTheme() {
+    document.documentElement.setAttribute('data-theme', state.theme);
+    el.themeBtn.textContent = state.theme === 'dark' ? '☀️' : '🌙';
+  }
+  function tick() {
+    const d = now();
+    el.clock.textContent = fmtTime(d);
+    el.dateLabel.textContent = fmtDate(d);
+  }
+
+  // UI de estado y hoy
+  function renderStatus() {
+    el.statusPill.className = 'pill';
+    if (state.currentStatus === 'on') {
+      el.statusPill.classList.add('on');
+      el.statusPill.textContent = 'Trabajando';
+      el.statusText.textContent = `Jornada activa desde ${fmtShort(state.currentSessionStart)}.`;
+    } else if (state.currentStatus === 'break') {
+      el.statusPill.classList.add('break');
+      el.statusPill.textContent = 'En pausa';
+      el.statusText.textContent = `Pausa iniciada a las ${fmtShort(state.currentBreakStart)}.`;
+    } else {
+      el.statusPill.classList.add('off');
+      el.statusPill.textContent = 'Sin fichar';
+      el.statusText.textContent = 'Todavía no has iniciado la jornada.';
+    }
+    el.inBtn.disabled = state.currentStatus !== 'off';
+    el.pauseBtn.disabled = state.currentStatus === 'off';
+    el.pauseBtn.textContent = state.currentStatus === 'break' ? 'Terminar pausa' : 'Iniciar pausa';
+    el.outBtn.disabled = state.currentStatus === 'off';
+  }
+
+  function renderToday() {
+    const r = getRecord();
+    const t = totals(r);
+    el.todayWork.textContent = fmtDur(t.work);
+    el.todayBreak.textContent = fmtDur(t.pause).replace('0h ','');
+    el.todaySessions.textContent = String(r.sessions.length);
+    el.todayGoal.textContent = fmtDur(state.settings.dailyTarget * 3600000);
+
+    const items = events(r);
+    el.timeline.innerHTML = items.length
+      ? items.map(i => `
+        <div class="item">
+          <div><span class="muted">${fmtShort(i.time)}</span></div>
+          <div><strong>${i.type}</strong></div>
+          <div class="tag">${r.date}</div>
+        </div>`).join('')
+      : '<div class="empty">Todavía no hay actividad hoy.</div>';
+  }
+
+  function renderWeek() {
+    const d = now();
+    d.setDate(d.getDate()-6);
+    const start = dateKey(d);
+    const rec = state.records.filter(r => r.date >= start);
+    const total = rec.reduce((a,r)=>a+totals(r).work,0);
+    const days = rec.filter(r=>totals(r).work>0).length;
+    el.weekTotal.textContent = fmtDur(total);
+    el.weekAvg.textContent = days ? fmtDur(Math.round(total/days)) : '0h 00m';
+    el.weekDays.textContent = String(days);
+  }
+
+  function renderHistory() {
+    el.filterStart.value = state.filters.start || '';
+    el.filterEnd.value = state.filters.end || '';
+    const list = [...filtered()].sort((a,b)=>b.date.localeCompare(a.date));
+    el.historyBody.innerHTML = list.length
+      ? list.map(r => {
+          const t = totals(r);
+          const entry = r.sessions[0]?.start ? fmtShort(r.sessions[0].start) : '—';
+          const out = r.sessions.at(-1)?.end ? fmtShort(r.sessions.at(-1).end) : '—';
+          return `
+            <tr>
+              <td>${r.date}</td>
+              <td>${entry}</td>
+              <td>${out}</td>
+              <td>${fmtDur(t.work)}</td>
+              <td>${fmtDur(t.pause)}</td>
+              <td><span class="tag">${r.status || 'parcial'}</span></td>
+              <td>${r.notes || '—'}</td>
+              <td><button class="btn" type="button" data-edit="${r.date}">Editar</button></td>
+            </tr>`;
+        }).join('')
+      : '<tr><td colspan="8"><div class="empty">No hay registros para ese rango.</div></td></tr>';
+  }
+
+  function renderCalendar() {
+    const today = now();
+    const year = today.getFullYear();
+    const month = today.getMonth();
+    const first = new Date(year,month,1);
+    const last = new Date(year,month+1,0);
+    const start = (first.getDay()+6)%7;
+    const cells = ['L','M','X','J','V','S','D'].map(d=>`<div class="calendarHead">${d}</div>`);
+    for(let i=0;i<start;i++) cells.push('<div class="calendarCell" style="opacity:.35"></div>');
+    for(let day=1;day<=last.getDate();day++){
+      const key = `${year}-${String(month+1).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
+      const r = state.records.find(x=>x.date===key);
+      const work = r ? totals(r).work : 0;
+      cells.push(`
+        <button type="button" class="calendarCell ${work?'hasData':''}" data-day="${key}">
+          <div class="small" style="margin-bottom:.35rem">${day}</div>
+          <strong style="font-size:1rem">${work?fmtDur(work):'—'}</strong>
+        </button>`);
+    }
+    el.calendar.innerHTML = cells.join('');
+  }
+
+  function renderReports() {
+    const m = dateKey(now()).slice(0,7);
+    const y = dateKey(now()).slice(0,4);
+    const monthRecs = state.records.filter(r=>r.date.startsWith(m));
+    const yearRecs = state.records.filter(r=>r.date.startsWith(y));
+    const mTotal = monthRecs.reduce((a,r)=>a+totals(r).work,0);
+    const yTotal = yearRecs.reduce((a,r)=>a+totals(r).work,0);
+    const mDays = monthRecs.filter(r=>totals(r).work>0).length;
+    const yDays = yearRecs.filter(r=>totals(r).work>0).length;
+
+    el.monthReport.innerHTML = [
+      ['Total del mes', fmtDur(mTotal)],
+      ['Días con fichaje', String(mDays)],
+      ['Media diaria', mDays ? fmtDur(Math.round(mTotal/mDays)) : '0h 00m'],
+      ['Objetivo mensual aprox.', fmtDur(state.settings.dailyTarget*22*3600000)]
+    ].map(([a,b])=>`<div class="report"><span>${a}</span><strong>${b}</strong></div>`).join('');
+
+    el.yearReport.innerHTML = [
+      ['Total del año', fmtDur(yTotal)],
+      ['Días con fichaje', String(yDays)],
+      ['Media por día trabajado', yDays ? fmtDur(Math.round(yTotal/yDays)) : '0h 00m'],
+      ['Filtro activo', state.filters.start || state.filters.end ? 'Sí' : 'No']
+    ].map(([a,b])=>`<div class="report"><span>${a}</span><strong>${b}</strong></div>`).join('');
+  }
+
+  function syncSettings() {
+    el.setName.value = state.settings.displayName || '';
+    el.setGoal.value = state.settings.dailyTarget || 8;
+    el.setStart.value = state.settings.startReminder || '09:00';
+  }
+
+  // Gráficos y PDF
+  let chartMonthly = null;
+  let chartDonut = null;
+
+  function buildMonthlySeries() {
+    const today = now();
+    const year = today.getFullYear();
+    const month = today.getMonth();
+    const lastDay = new Date(year, month + 1, 0).getDate();
+    const labels = [];
+    const hours = [];
+    const pause = [];
+    for (let d = 1; d <= lastDay; d++) {
+      const key = `${year}-${String(month + 1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+      const rec = state.records.find(r => r.date === key);
+      const totalsDay = rec ? totals(rec) : { work: 0, pause: 0 };
+      labels.push(String(d));
+      // horas con 1 decimal
+      hours.push(Math.round(totalsDay.work / 360000) / 10);
+      pause.push(Math.round(totalsDay.pause / 360000) / 10);
+    }
+    return { labels, hours, pause };
+  }
+
+  function renderCharts() {
+    const data = buildMonthlySeries();
+    const ctxMonth = document.getElementById('chartMonthly');
+    const ctxDonut = document.getElementById('chartDonut');
+    if (!ctxMonth || !ctxDonut || !window.Chart) return;
+
+    if (chartMonthly) chartMonthly.destroy();
+    if (chartDonut) chartDonut.destroy();
+
+    chartMonthly = new Chart(ctxMonth, {
+      type: 'bar',
+      data: {
+        labels: data.labels,
+        datasets: [{
+          label: 'Horas trabajadas',
+          data: data.hours,
+          backgroundColor: 'rgba(10, 107, 114, 0.7)'
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: { legend: { display: false } },
+        scales: {
+          y: { beginAtZero: true, title: { display: true, text: 'Horas' } }
+        }
+      }
+    }); // Chart.js permite hacer bar charts diarios con API simple. [web:187][web:209]
+
+    const totalWorkH = data.hours.reduce((sum,h)=>sum+h,0);
+    const totalPauseH = data.pause.reduce((sum,h)=>sum+h,0);
+
+    chartDonut = new Chart(ctxDonut, {
+      type: 'doughnut',
+      data: {
+        labels: ['Trabajo', 'Pausa'],
+        datasets: [{
+          data: [totalWorkH, totalPauseH],
+          backgroundColor: ['rgba(10, 107, 114, 0.85)','rgba(171, 106, 23, 0.75)']
+        }]
+      },
+      options: {
+        plugins: { legend: { position: 'bottom' } },
+        cutout: '55%'
+      }
+    });
+  }
+
+  function buildMonthlyTableRows() {
+    const today = now();
+    const year = today.getFullYear();
+    const month = today.getMonth();
+    const lastDay = new Date(year, month + 1, 0).getDate();
+    const rows = [];
+    for (let d = 1; d <= lastDay; d++) {
+      const key = `${year}-${String(month + 1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+      const rec = state.records.find(r => r.date === key);
+      const t = rec ? totals(rec) : { work: 0, pause: 0 };
+      const workH = Math.round(t.work / 360000) / 10;
+      const pauseH = Math.round(t.pause / 360000) / 10;
+      rows.push([String(d), key, workH.toFixed(1), pauseH.toFixed(1)]);
+    }
+    return rows;
+  }
+
+  async function exportPDF() {
+    if (!window.jspdf || !window.jspdf.jsPDF) {
+      alert('jsPDF no está disponible.');
+      return;
+    }
+    if (!chartMonthly || !chartDonut) {
+      renderCharts();
+    }
+
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF('p', 'mm', 'a4'); // Uso estándar UMD en navegador. [web:193][web:223]
+    const today = now();
+    const monthName = today.toLocaleString('es-ES',{month:'long',year:'numeric'});
+
+    // Cabecera
+    doc.setFontSize(18);
+    doc.text('Informe mensual de horas', 14, 18);
+    doc.setFontSize(12);
+    doc.text(monthName.charAt(0).toUpperCase() + monthName.slice(1), 14, 26);
+
+    // Totales del mes
+    const monthKeyStr = dateKey(today).slice(0,7);
+    const monthRecs = state.records.filter(r=>r.date.startsWith(monthKeyStr));
+    const totalWork = monthRecs.reduce((sum,r)=>sum+totals(r).work,0);
+    const totalPause = monthRecs.reduce((sum,r)=>sum+totals(r).pause,0);
+    const daysWorked = monthRecs.filter(r=>totals(r).work>0).length;
+    const avg = daysWorked ? totalWork/daysWorked : 0;
+
+    doc.setFontSize(10);
+    doc.text(`Total trabajo: ${fmtDur(totalWork)}`,14,36);
+    doc.text(`Total pausa: ${fmtDur(totalPause)}`,14,42);
+    doc.text(`Días trabajados: ${daysWorked}`,14,48);
+    doc.text(`Media diaria: ${fmtDur(avg)}`,14,54);
+
+    // Gráfico mensual como imagen base64
+    const imgMonth = chartMonthly.toBase64Image(); // Chart.js expone toBase64Image para exportar el canvas. [web:202][web:160][web:200]
+    doc.addImage(imgMonth,'PNG',14,60,180,60); // jsPDF addImage para insertar gráficos. [web:163][web:166][web:223]
+
+    // Tabla compacta con AutoTable
+    const rows = buildMonthlyTableRows();
+    doc.autoTable({
+      head: [['Día','Fecha','Horas','Pausa']],
+      body: rows,
+      startY: 125,
+      theme: 'striped',
+      styles: { fontSize: 8 }
+    }); // Uso típico de autoTable con head/body y tema striped. [web:176][web:181][web:221][web:232]
+
+    const finalY = doc.lastAutoTable ? doc.lastAutoTable.finalY + 6 : 125; // lastAutoTable expone la posición final Y. [web:207][web:222][web:208]
+
+    // Gráfico donut
+    const imgDonut = chartDonut.toBase64Image();
+    if (finalY + 60 > 290) {
+      doc.addPage();
+      doc.addImage(imgDonut,'PNG',40,40,130,70);
+    } else {
+      doc.addImage(imgDonut,'PNG',40,finalY,130,70);
+    }
+
+    doc.save('informe-horas-mensual.pdf');
+  }
+
+  // Render global
+  async function renderAll() {
+    setTheme();
+    renderStatus();
+    renderToday();
+    renderWeek();
+    renderHistory();
+    renderCalendar();
+    renderReports();
+    renderCharts();
+    syncSettings();
+    await save();
+  }
+
+  // Lógica fichaje
+  function closeOpenSession() {
+    const r = getRecord();
+    const s = [...r.sessions].reverse().find(x=>!x.end);
+    if (s) s.end = now().toISOString();
+  }
+  async function clockIn() {
+    const r = getRecord();
+    const stamp = now().toISOString();
+    r.sessions.push({ start: stamp, end: null });
+    state.currentSessionStart = stamp;
+    state.currentStatus = 'on';
+    r.status = 'parcial';
+    await renderAll();
+  }
+  async function startPause() {
+    const r = getRecord();
+    closeOpenSession();
+    const stamp = now().toISOString();
+    r.breaks.push({ start: stamp, end: null });
+    state.currentBreakStart = stamp;
+    state.currentStatus = 'break';
+    await renderAll();
+  }
+  async function endPause() {
+    const r = getRecord();
+    const b = [...r.breaks].reverse().find(x=>!x.end);
+    if (b) b.end = now().toISOString();
+    await clockIn();
+  }
+  async function clockOut() {
+    const r = getRecord();
+    if (state.currentStatus === 'break') {
+      const b = [...r.breaks].reverse().find(x=>!x.end);
+      if (b) b.end = now().toISOString();
+    } else {
+      closeOpenSession();
+    }
+    state.currentStatus = 'off';
+    state.currentSessionStart = null;
+    state.currentBreakStart = null;
+    r.status = totals(r).work > 0 ? 'completo' : 'parcial';
+    await renderAll();
+  }
+
+  // Exportaciones CSV / JSON
+  function exportCSV() {
+    const header = 'fecha,entrada,salida,trabajo_minutos,pausa_minutos,estado,notas';
+    const rows = state.records.map(r=>{
+      const t = totals(r);
+      const entry = r.sessions[0]?.start ? fmtShort(r.sessions[0].start) : '';
+      const out = r.sessions.at(-1)?.end ? fmtShort(r.sessions.at(-1).end) : '';
+      return [
+        r.date,
+        entry,
+        out,
+        Math.round(t.work/60000),
+        Math.round(t.pause/60000),
+        r.status || 'parcial',
+        (r.notes||'').replace(/,/g,';')
+      ].join(',');
+    });
+    const blob = new Blob([[header,...rows].join('\n')],{type:'text/csv;charset=utf-8;'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'control-horario-personal.csv';
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+  function exportJSON() {
+    const blob = new Blob([JSON.stringify(state,null,2)],{type:'application/json'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'control-horario-personal-backup.json';
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  async function wipe() {
+    if (!confirm('¿Seguro que quieres borrar todos los registros y ajustes?')) return;
+    state.currentStatus='off';
+    state.currentSessionStart=null;
+    state.currentBreakStart=null;
+    state.filters={start:'',end:''};
+    state.records=[];
+    state.settings={displayName:'',dailyTarget:8,startReminder:'09:00'};
+    await renderAll();
+  }
+
+  // Eventos UI
+  el.inBtn.addEventListener('click',clockIn);
+  el.pauseBtn.addEventListener('click',()=>state.currentStatus==='break'?endPause():startPause());
+  el.outBtn.addEventListener('click',clockOut);
+  el.csvBtn.addEventListener('click',exportCSV);
+  el.jsonBtn.addEventListener('click',exportJSON);
+  el.wipeBtn.addEventListener('click',wipe);
+  if (el.pdfBtn) el.pdfBtn.addEventListener('click', exportPDF);
+
+  el.applyFilter.addEventListener('click',async()=>{
+    state.filters.start = el.filterStart.value;
+    state.filters.end = el.filterEnd.value;
+    await renderAll();
+  });
+  el.clearFilter.addEventListener('click',async()=>{
+    state.filters = { start:'', end:'' };
+    await renderAll();
+  });
+
+  el.manualForm.addEventListener('submit',async e=>{
+    e.preventDefault();
+    const date = el.mDate.value;
+    const start = el.mStart.value;
+    const end = el.mEnd.value;
+    const pause = Number(el.mBreak.value || 0);
+    if (!date || !start || !end || end <= start) {
+      el.manualMsg.textContent = 'Revisa la fecha y las horas.';
+      return;
+    }
+    const startISO = new Date(`${date}T${start}`).toISOString();
+    const endISO = new Date(`${date}T${end}`).toISOString();
+    const breakEnd = new Date(new Date(startISO).getTime() + pause*60000).toISOString();
+    const rec = {
+      date,
+      sessions:[{start:startISO,end:endISO}],
+      breaks: pause>0 ? [{start:startISO,end:breakEnd}] : [],
+      notes: el.mNotes.value.trim(),
+      status: el.mStatus.value,
+      manual: true
+    };
+    const i = state.records.findIndex(r=>r.date===date);
+    if (i>=0) state.records[i]=rec; else state.records.push(rec);
+    el.manualMsg.textContent = 'Registro guardado correctamente.';
+    await renderAll();
+  });
+
+  el.settingsForm.addEventListener('submit',async e=>{
+    e.preventDefault();
+    state.settings.displayName = el.setName.value.trim();
+    state.settings.dailyTarget = Number(el.setGoal.value) || 8;
+    state.settings.startReminder = el.setStart.value || '09:00';
+    el.settingsMsg.textContent = 'Ajustes guardados.';
+    await renderAll();
+  });
+
+  el.jsonImport.addEventListener('change',async e=>{
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      const data = JSON.parse(await file.text());
+      if (!Array.isArray(data.records)) throw new Error();
+      Object.assign(state,data);
+      el.importMsg.textContent = 'Copia importada correctamente. [web:176][web:181][web:221]';
+      await renderAll();
+    } catch {
+      el.importMsg.textContent = 'No se pudo importar el archivo.';
+    }
+  });
+
+  el.themeBtn.addEventListener('click',async()=>{
+    state.theme = state.theme === 'dark' ? 'light' : 'dark';
+    await renderAll();
+  });
+
+  document.addEventListener('click',async e=>{
+    const viewBtn = e.target.closest('[data-view]');
+    const editBtn = e.target.closest('[data-edit]');
+    const dayBtn = e.target.closest('[data-day]');
+
+    if (viewBtn) {
+      $$('[data-view]').forEach(b=>b.classList.remove('active'));
+      viewBtn.classList.add('active');
+      $$('.view').forEach(v=>v.classList.add('hidden'));
+      document.getElementById(viewBtn.dataset.view).classList.remove('hidden');
+      if (viewBtn.dataset.view === 'reports') {
+        renderCharts(); // asegurar gráficos al abrir informes
+      }
+    }
+
+    if (editBtn) {
+      const date = editBtn.dataset.edit;
+      const r = state.records.find(x=>x.date===date);
+      if (!r) return;
+      const start = r.sessions[0]?.start ? new Date(r.sessions[0].start) : new Date(`${date}T09:00`);
+      const end = r.sessions.at(-1)?.end ? new Date(r.sessions.at(-1).end) : new Date(`${date}T17:00`);
+      el.mDate.value = date;
+      el.mStart.value = `${String(start.getHours()).padStart(2,'0')}:${String(start.getMinutes()).padStart(2,'0')}`;
+      el.mEnd.value = `${String(end.getHours()).padStart(2,'0')}:${String(end.getMinutes()).padStart(2,'0')}`;
+      el.mBreak.value = Math.round(totals(r).pause/60000);
+      el.mStatus.value = r.status || 'completo';
+      el.mNotes.value = r.notes || '';
+      $$('.view').forEach(v=>v.classList.add('hidden'));
+      $('#manual').classList.remove('hidden');
+      $$('[data-view]').forEach(b=>b.classList.remove('active'));
+      $('[data-view="manual"]').classList.add('active');
+      el.manualMsg.textContent = `Editando el registro del ${date}.`;
+    }
+
+    if (dayBtn) {
+      state.filters.start = dayBtn.dataset.day;
+      state.filters.end = dayBtn.dataset.day;
+      await renderAll();
+      $$('.view').forEach(v=>v.classList.add('hidden'));
+      $('#history').classList.remove('hidden');
+      $$('[data-view]').forEach(b=>b.classList.remove('active'));
+      $('[data-view="history"]').classList.add('active');
+    }
+  });
+
+  async function init() {
+    try {
+      db = await openDB();
+      await load();
+      el.storageText.textContent = 'Los datos se guardan localmente en IndexedDB y se mantienen entre sesiones del navegador. [web:120][web:123][web:126]';
+    } catch {
+      el.storageText.textContent = 'IndexedDB no está disponible; la persistencia puede no ser fiable. [web:114][web:121]';
+    }
+    tick();
+    setInterval(tick,1000);
+    await renderAll();
+  }
+  init();
+})();
+</script>
+</body>
+</html>
